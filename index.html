@@ -216,7 +216,7 @@ onAuthStateChanged(auth, async user => {
     // طلب إذن الإشعارات
     setTimeout(requestNotifPermission, 3000);
   } else {
-    document.getElementById('login-screen').style.display  = '';
+    document.getElementById('login-screen').style.display  = 'flex';
     document.getElementById('app-screen').style.display    = 'none';
     records = []; auditLog = [];
   }
@@ -1156,7 +1156,7 @@ window.renderTable=function(reset=false){
   if(vSel){
     const cur=vSel.value;
     const vs=[...new Set(records.map(r=>(r.address||'').split(/[-–]/)[0].trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));
-    vSel.innerHTML='<option value="">الكل</option>'+vs.map(v=>`<option value="${v}" ${v===cur?'selected':''}>${v}</option>`).join('');
+    vSel.innerHTML='<option value="">الكل</option>'+vs.map(v=>`<option value="${esc(v)}" ${v===cur?'selected':''}>${esc(v)}</option>`).join('');
   }
 
   let data=records.map((r,i)=>({...r,_i:i}));
@@ -4328,7 +4328,7 @@ async function rSaveReceiptToFirebase(entry){
   try {
     const user = window._currentUser || window.currentUser;
     console.log('🔥 Firebase save attempt:', { user: user?.email, db: !!window.db, entry: entry?.reg });
-    if(!user || !window.db) { console.warn('❌ Receipt save: no user or db', { user: !!user, db: !!window.db }); return; }
+    if(!user || !window.db) { console.warn('❌ Receipt save: no user or db', { user: !!user, db: !!window.db }); rToast('الإيصال اتحفظ على الجهاز بس، ومتسجلش في سجل الفريق (مفيش اتصال بالحساب)','warning',8000); return; }
     const _add = window._fbAddDoc || addDoc;
     const _col = window._fbCollection || collection;
     const _ts  = window._fbServerTimestamp || serverTimestamp;
@@ -4339,7 +4339,7 @@ async function rSaveReceiptToFirebase(entry){
       createdAt:     _ts()
     });
     console.log('✅ Firebase receipt saved!');
-  } catch(e){ console.error('❌ Firebase receipt save error:', e.message, e); }
+  } catch(e){ console.error('❌ Firebase receipt save error:', e.message, e); rToast('الإيصال اتحفظ على الجهاز بس، ومتسجلش في سجل الفريق. جرّب تاني أو بلّغ المدير','warning',8000); }
 }
 
 
