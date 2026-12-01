@@ -152,8 +152,10 @@ window.loginGoogle = async function() {
   } catch(e) {
     if(btn) btn.style.display = 'block';
     if(loading) loading.style.display = 'none';
-    if(e.code !== 'auth/popup-closed-by-user' && e.code !== 'auth/cancelled-popup-request') {
-      const errEl = document.getElementById('login-error');
+    const errEl = document.getElementById('login-error');
+    if(e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request') {
+      if(errEl) { errEl.style.display=''; errEl.textContent='⚠️ نافذة جوجل اتقفلت قبل ما الدخول يكتمل. اضغط تسجيل الدخول وكمّل التأكيد.'; }
+    } else {
       if(errEl) { errEl.style.display=''; errEl.textContent='❌ ' + (e.message||e.code); }
     }
   }
@@ -171,6 +173,7 @@ window.logout = async function() {
 };
 
 onAuthStateChanged(auth, async user => {
+ try {
   currentUser = user;
   window._currentUser = user; // expose for receipt JS
   if(user) {
@@ -220,6 +223,13 @@ onAuthStateChanged(auth, async user => {
     document.getElementById('app-screen').style.display    = 'none';
     records = []; auditLog = [];
   }
+ } catch(err) {
+  console.error('auth state error:', err);
+  const errEl = document.getElementById('login-error');
+  if(errEl) { errEl.style.display=''; errEl.textContent='❌ تعذّر إكمال الدخول: ' + (err && (err.message||err.code) || 'خطأ غير معروف'); }
+  const b = document.getElementById('login-btn-wrap'); if(b) b.style.display='block';
+  const l = document.getElementById('login-loading'); if(l) l.style.display='none';
+ }
 });
 
 // ══ Mask للبيانات الحساسة (مراقب) ══
@@ -4932,7 +4942,6 @@ window.updateReceiptStatsBar = function(){
 };
 
 /* ════════ KEYBOARD SHORTCUTS FOR RECEIPT ════════ */
-document.
 window.rToggleDark = function(){
   const isDark = document.body.classList.toggle('r-dark-mode');
   const btn = document.getElementById('rDarkBtn');
